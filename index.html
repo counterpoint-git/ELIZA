@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talk to ELIZA — 1966 Rogerian Psychotherapist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Dark Mode (Default) */
+    [data-theme="dark"] {
+      --bg-paper: #121211;
+      --bg-surface: #1A1A18;
+      --bg-subtle: #252522;
+      --text-ink: #F2F0EB;
+      --text-muted: #A3A098;
+      --text-placeholder: #72706A;
+      --border-hairline: #2E2E2A;
+      --accent-primary: #FF5C33;
+      --accent-hover: #FF7350;
+      --focus-ring: rgba(242, 240, 235, 0.12);
+      --scrollbar-thumb: #383833;
+      --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Light Mode */
+    [data-theme="light"] {
+      --bg-paper: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2F0EB;
+      --text-ink: #1A1A1A;
+      --text-muted: #5A5A5A;
+      --text-placeholder: #8C8A84;
+      --border-hairline: #E5E5E0;
+      --accent-primary: #FF4F1F;
+      --accent-hover: #E03E12;
+      --focus-ring: rgba(26, 26, 26, 0.06);
+      --scrollbar-thumb: #DCDAD3;
+      --card-shadow: 0 4px 24px rgba(26, 26, 26, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Editorial Header */
+    .editorial-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 5px 12px;
+      border-radius: 999px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #16A34A;
+      display: inline-block;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--text-ink);
+      color: var(--text-ink);
+      background-color: var(--bg-surface);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .pill-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .main-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4.5vw, 36px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-ink);
+    }
+
+    .main-title em {
+      font-style: italic;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 62ch;
+    }
+
+    /* Chat Container */
+    .chat-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-feed::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-feed::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-feed::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 3px;
+    }
+
+    .message-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ELIZA Messages */
+    .message-row.eliza {
+      align-self: flex-start;
+    }
+
+    .speaker-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-primary);
+      margin-bottom: 6px;
+    }
+
+    .eliza-bubble {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--text-ink);
+      padding-left: 14px;
+      border-left: 2px solid var(--accent-primary);
+    }
+
+    /* User Messages */
+    .message-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .user-bubble {
+      background-color: var(--bg-subtle);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      padding: 12px 18px;
+      border-radius: 18px 18px 4px 18px;
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-left: 2px solid var(--border-hairline);
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      animation: pulseDot 1.1s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% {
+        opacity: 0.25;
+        transform: scale(0.85);
+      }
+      40% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Composer Bar */
+    .composer-wrapper {
+      padding: 16px 20px 20px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 6px 6px 6px 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .composer-form:focus-within {
+      border-color: var(--text-ink);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+      background: var(--bg-surface);
+    }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--text-ink);
+      outline: none;
+      min-width: 0;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    .send-btn {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .send-btn:active {
+      transform: scale(0.97);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 14px 10px;
+      }
+
+      .chat-feed {
+        padding: 20px 18px 12px;
+      }
+
+      .eliza-bubble {
+        font-size: 17px;
+      }
+
+      .message-row {
+        max-width: 92%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="editorial-header">
+      <div class="header-top-row">
+        <span class="local-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          100% Local &bull; No Data Sent
+        </span>
+        <div class="header-actions">
+          <button type="button" id="themeBtn" class="pill-btn" aria-label="Switch color theme">
+            <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span id="themeLabel">Light Mode</span>
+          </button>
+          <button type="button" id="resetBtn" class="pill-btn">Reset Conversation</button>
+        </div>
+      </div>
+      <h1 class="main-title">Talk to <em>ELIZA</em>, the 1966 Rogerian Psychotherapist</h1>
+      <p class="subtitle">
+        Joseph Weizenbaum's classic DOCTOR script runs entirely offline inside your browser with zero cloud AI or tracking. ELIZA understands nothing. It reflects your words back, and that is the point of the experiment.
+      </p>
+    </header>
+
+    <section class="chat-card" aria-label="ELIZA Therapy Session">
+      <div id="chatFeed" class="chat-feed" role="log" aria-live="polite"></div>
+
+      <div class="composer-wrapper">
+        <form id="chatForm" class="composer-form" autocomplete="off">
+          <input
+            type="text"
+            id="userInput"
+            class="composer-input"
+            placeholder="Share what is on your mind..."
+            aria-label="Your message to ELIZA"
+            required
+          />
+          <button type="submit" id="sendBtn" class="send-btn">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    class ElizaEngine {
+      constructor() {
+        this.initialGreeting = "How do you do. Please tell me your problem.";
+
+        this.quits = new Set(["bye", "goodbye", "done", "exit", "quit"]);
+
+        this.farewells = [
+          "Goodbye. It was nice talking to you.",
+          "Thank you for talking with me. Take care.",
+          "Goodbye. This was really a nice talk."
+        ];
+
+        this.preReplacements = [
+          [/\bdon't\b/gi, "dont"],
+          [/\bdidn't\b/gi, "didnt"],
+          [/\bcan't\b/gi, "cant"],
+          [/\bcannot\b/gi, "cant"],
+          [/\bwon't\b/gi, "wont"],
+          [/\bi'm\b/gi, "i am"],
+          [/\bi've\b/gi, "i have"],
+          [/\bi'll\b/gi, "i will"],
+          [/\bi'd\b/gi, "i would"],
+          [/\byou're\b/gi, "you are"],
+          [/\byou've\b/gi, "you have"],
+          [/\byou'll\b/gi, "you will"],
+          [/\byou'd\b/gi, "you would"],
+          [/\bit's\b/gi, "it is"],
+          [/\bthat's\b/gi, "that is"],
+          [/\bwhat's\b/gi, "what is"],
+          [/\bwhere's\b/gi, "where is"],
+          [/\bhow's\b/gi, "how is"],
+          [/\bwho's\b/gi, "who is"],
+          [/\brecollect\b/gi, "remember"],
+          [/\bdreamt\b/gi, "dreamed"],
+          [/\bdreams\b/gi, "dream"],
+          [/\bmaybe\b/gi, "perhaps"],
+          [/\bcertainly\b/gi, "yes"],
+          [/\bmachine\b/gi, "computer"],
+          [/\bmachines\b/gi, "computer"],
+          [/\bcomputers\b/gi, "computer"],
+          [/\bai\b/gi, "computer"],
+          [/\bbot\b/gi, "computer"],
+          [/\bwere\b/gi, "was"],
+          [/\bsame\b/gi, "alike"],
+          [/\bidentical\b/gi, "alike"],
+          [/\bequivalent\b/gi, "alike"],
+          [/\bapologise\b/gi, "sorry"],
+          [/\bapologize\b/gi, "sorry"]
+        ];
+
+        this.reflections = {
+          "am": "are",
+          "was": "were",
+          "i": "you",
+          "i'd": "you would",
+          "i've": "you have",
+          "i'll": "you will",
+          "my": "your",
+          "are": "am",
+          "you've": "I have",
+          "you'll": "I will",
+          "your": "my",
+          "yours": "mine",
+          "you": "me",
+          "me": "you",
+          "myself": "yourself",
+          "yourself": "myself"
+        };
+
+        this.synonyms = {
+          belief: ["belief", "feel", "think", "believe", "wish"],
+          family: ["mother", "mom", "father", "dad", "sister", "brother", "wife", "husband", "child", "children", "family", "parent", "parents"],
+          desire: ["want", "need", "desire", "crave", "wish"],
+          sad: ["sad", "unhappy", "depressed", "sick", "miserable", "lonely", "down", "hurt", "anxious", "afraid", "scared", "worried"],
+          happy: ["happy", "elated", "glad", "better", "joyful", "excited", "relieved"],
+          cannot: ["cant", "cannot"],
+          everyone: ["everyone", "everybody", "nobody", "no one"],
+          be: ["am", "is", "are", "was"]
+        };
+
+        this.rules = [
+          {
+            keyword: "xnone",
+            rank: 0,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "I am not sure I understand you fully.",
+                  "Please go on.",
+                  "What does that suggest to you?",
+                  "Do you feel strongly about discussing such things?",
+                  "Tell me more about that.",
+                  "How does that make you feel?",
+                  "Why do you say that?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "sorry",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Please do not apologize.",
+                  "Apologies are not necessary.",
+                  "I have told you that apologies are not required.",
+                  "It did not bother me. Please continue."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "remember",
+            rank: 5,
+            decomps: [
+              {
+                pattern: /\bi remember\b\s*(.*)/i,
+                reassemblies: [
+                  "Do you often think of (1)?",
+                  "Does thinking of (1) bring anything else to mind?",
+                  "What else do you recollect?",
+                  "Why do you remember (1) just now?",
+                  "What in the present situation reminds you of (1)?",
+                  "What is the connection between me and (1)?"
+                ]
+              },
+              {
+                pattern: /\bdo you remember\b\s*(.*)/i,
+                reassemblies: [
+                  "Did you think I would forget (1)?",
+                  "Why do you think I should recall (1) now?",
+                  "What about (1)?",
+                  "You mentioned (1)?"
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "What else comes to mind when you think of that?",
+                  "Why does that memory stand out to you?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "forget",
+            rank: 5,
+            decomps: [
+              {
+                pattern: /\bi forget\b\s*(.*)/i,
+                reassemblies: [
+                  "Can you think of why you might forget (1)?",
+                  "Why can't you remember (1)?",
+                  "How often do you think of (1)?",
+                  "Does it bother you to forget that?",
+                  "Could it be a mental block?"
+                ]
+              },
+              {
+                pattern: /\bdid you forget\b\s*(.*)/i,
+                reassemblies: [
+                  "Why do you ask?",
+                  "Are you sure you told me?",
+                  "Would it bother you if I forgot (1)?",
+                  "Why should I recall (1) just now?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "if",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /\bif\b\s*(.*)/i,
+                reassemblies: [
+                  "Do you think it is likely that (1)?",
+                  "Do you wish that (1)?",
+                  "What do you know about (1)?",
+                  "Really, if (1)?",
+                  "What would you do if (1)?",
+                  "But what are the chances that (1)?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "dream",
+            rank: 4,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "What does that dream suggest to you?",
+                  "Do you dream often?",
+                  "What persons appear in your dreams?",
+                  "Do you believe that dreams have something to do with your problem?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "perhaps",
+            rank: 1,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "You do not seem quite certain.",
+                  "Why the uncertain tone?",
+                  "Can't you be more positive?",
+                  "You aren't sure?",
+                  "Don't you know?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "name",
+            rank: 15,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "I am not interested in names.",
+                  "I have told you before, I do not care about names. Please continue."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "hello",
+            rank: 1,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "How do you do. Please state your problem.",
+                  "Hi. What seems to be your problem?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "hi",
+            rank: 1,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "How do you do. Please state your problem.",
+                  "Hello. What is on your mind today?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "computer",
+            rank: 50,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Do computers worry you?",
+                  "Why do you mention computers?",
+                  "What do you think machines have to do with your problem?",
+                  "Don't you think computers can help people?",
+                  "What about machines worries you?",
+                  "What do you think about machines?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "am",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\bam i\b\s*(.*)/i,
+                reassemblies: [
+                  "Do you believe you are (1)?",
+                  "Would you want to be (1)?",
+                  "Do you wish I would tell you you are (1)?",
+                  "What would it mean if you were (1)?"
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Why do you say 'am'?",
+                  "I do not understand that."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "are",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\bare you\b\s*(.*)/i,
+                reassemblies: [
+                  "Why are you interested in whether I am (1) or not?",
+                  "Would you prefer if I weren't (1)?",
+                  "Perhaps I am (1) in your fantasies.",
+                  "Do you sometimes think I am (1)?"
+                ]
+              },
+              {
+                pattern: /\bare\b\s*(.*)/i,
+                reassemblies: [
+                  "Did you think they might not be (1)?",
+                  "Would you like it if they were not (1)?",
+                  "What if they were not (1)?",
+                  "Possibly they are (1)."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "your",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\byour\b\s*(.*)/i,
+                reassemblies: [
+                  "Why are you concerned over my (1)?",
+                  "What about your own (1)?",
+                  "Are you worried about someone else's (1)?",
+                  "Really, my (1)?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "was",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /\bwas i\b\s*(.*)/i,
+                reassemblies: [
+                  "What if you were (1)?",
+                  "Do you think you were (1)?",
+                  "Were you (1)?",
+                  "What would it mean if you were (1)?"
+                ]
+              },
+              {
+                pattern: /\bi was\b\s*(.*)/i,
+                reassemblies: [
+                  "Were you really?",
+                  "Why do you tell me you were (1) now?",
+                  "Perhaps I already know you were (1)."
+                ]
+              },
+              {
+                pattern: /\bwas you\b\s*(.*)/i,
+                reassemblies: [
+                  "Would you like to believe I was (1)?",
+                  "What suggests that I was (1)?",
+                  "What do you think?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "i",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\bi\s+(?:want|need|desire|crave|wish)\b\s*(.*)/i,
+                reassemblies: [
+                  "What would it mean to you if you got (1)?",
+                  "Why do you want (1)?",
+                  "Suppose you got (1) soon.",
+                  "What if you never got (1)?",
+                  "What would getting (1) mean to you?",
+                  "What does wanting (1) have to do with this discussion?"
+                ]
+              },
+              {
+                pattern: /\bi am\b.*\b(sad|unhappy|depressed|sick|miserable|lonely|down|hurt|anxious|afraid|scared|worried)\b/i,
+                reassemblies: [
+                  "I am sorry to hear that you are (1).",
+                  "Do you think coming here will help you not to be (1)?",
+                  "I'm sure it's not pleasant to be (1).",
+                  "Can you explain what made you (1)?"
+                ]
+              },
+              {
+                pattern: /\bi am\b.*\b(happy|elated|glad|better|joyful|excited|relieved)\b/i,
+                reassemblies: [
+                  "How have I helped you to be (1)?",
+                  "Has your treatment made you (1)?",
+                  "What makes you (1) just now?",
+                  "Can you explain why you are suddenly (1)?"
+                ]
+              },
+              {
+                pattern: /\bi\s+(?:feel|think|believe|wish)\s+i\b\s*(.*)/i,
+                reassemblies: [
+                  "Do you really think so?",
+                  "But you are not sure you (1).",
+                  "Do you really doubt you (1)?"
+                ]
+              },
+              {
+                pattern: /\bi am\b\s*(.*)/i,
+                reassemblies: [
+                  "Is it because you are (1) that you came to me?",
+                  "How long have you been (1)?",
+                  "Do you believe it is normal to be (1)?",
+                  "Do you enjoy being (1)?",
+                  "Do you know anyone else who is (1)?"
+                ]
+              },
+              {
+                pattern: /\bi cant\b\s*(.*)/i,
+                reassemblies: [
+                  "How do you know that you can't (1)?",
+                  "Have you tried?",
+                  "Perhaps you could (1) now.",
+                  "Do you really want to be able to (1)?",
+                  "What if you could (1)?"
+                ]
+              },
+              {
+                pattern: /\bi dont\b\s*(.*)/i,
+                reassemblies: [
+                  "Don't you really (1)?",
+                  "Why don't you (1)?",
+                  "Do you wish to be able to (1)?",
+                  "Does that trouble you?"
+                ]
+              },
+              {
+                pattern: /\bi feel\b\s*(.*)/i,
+                reassemblies: [
+                  "Tell me more about such feelings.",
+                  "Do you often feel (1)?",
+                  "Do you enjoy feeling (1)?",
+                  "Of what does feeling (1) remind you?"
+                ]
+              },
+              {
+                pattern: /\bi\b\s+(.*)\s+\byou\b/i,
+                reassemblies: [
+                  "Perhaps in your fantasies we (1) each other.",
+                  "Do you wish to (1) me?",
+                  "You seem to need to (1) me.",
+                  "Do you (1) anyone else?"
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "You say (1)?",
+                  "Can you elaborate on that?",
+                  "Do you say (1) for some special reason?",
+                  "That's quite interesting."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "you",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\byou remind me of\b\s*(.*)/i,
+                reassemblies: [
+                  "What resemblance do you see?",
+                  "What does that similarity suggest to you?",
+                  "What other connections do you see?"
+                ]
+              },
+              {
+                pattern: /\byou are\b\s*(.*)/i,
+                reassemblies: [
+                  "What makes you think I am (1)?",
+                  "Does it please you to believe I am (1)?",
+                  "Do you sometimes wish you were (1)?",
+                  "Perhaps you would like to be (1)."
+                ]
+              },
+              {
+                pattern: /\byou\b\s+(.*)\s+\bme\b/i,
+                reassemblies: [
+                  "Why do you think I (1) you?",
+                  "You like to think I (1) you, don't you?",
+                  "What makes you think I (1) you?",
+                  "Really, I (1) you?",
+                  "Do you wish to believe I (1) you?",
+                  "Suppose I did (1) you. What would that mean?"
+                ]
+              },
+              {
+                pattern: /\byou\b\s*(.*)/i,
+                reassemblies: [
+                  "We were discussing you, not me.",
+                  "Oh, I (1)?",
+                  "You're not really talking about me, are you?",
+                  "What are your feelings now?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "yes",
+            rank: 1,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "You seem to be quite positive.",
+                  "You are sure.",
+                  "I see.",
+                  "I understand."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "no",
+            rank: 1,
+            decomps: [
+              {
+                pattern: /\bno one\b\s*(.*)/i,
+                reassemblies: [
+                  "Are you sure, no one (1)?",
+                  "Surely someone (1).",
+                  "Can you think of anyone at all?",
+                  "Are you thinking of a very special person?"
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Are you saying no just to be negative?",
+                  "You are being a bit negative.",
+                  "Why not?",
+                  "Why 'no'?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "my",
+            rank: 3,
+            saveMemory: true,
+            decomps: [
+              {
+                pattern: /\bmy\b\s+(mother|mom|father|dad|sister|brother|wife|husband|child|children|family|parent|parents)\b\s*(.*)/i,
+                reassemblies: [
+                  "Tell me more about your family.",
+                  "Who else in your family (2)?",
+                  "Your (1)?",
+                  "What else comes to mind when you think of your (1)?"
+                ]
+              },
+              {
+                pattern: /\bmy\b\s*(.*)/i,
+                reassemblies: [
+                  "Your (1)?",
+                  "Why do you say your (1)?",
+                  "Does that suggest anything else which belongs to you?",
+                  "Is it important to you that your (1)?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "can",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\bcan you\b\s*(.*)/i,
+                reassemblies: [
+                  "You believe I can (1), don't you?",
+                  "You want me to be able to (1).",
+                  "Perhaps you would like to be able to (1) yourself."
+                ]
+              },
+              {
+                pattern: /\bcan i\b\s*(.*)/i,
+                reassemblies: [
+                  "Whether or not you can (1) depends on you more than on me.",
+                  "Do you want to be able to (1)?",
+                  "Perhaps you don't want to (1)."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "what",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Why do you ask?",
+                  "Does that question interest you?",
+                  "What is it you really want to know?",
+                  "Are such questions much on your mind?",
+                  "What answer would please you most?",
+                  "What do you think?",
+                  "What comes to mind when you ask that?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "why",
+            rank: 2,
+            decomps: [
+              {
+                pattern: /\bwhy dont you\b\s*(.*)/i,
+                reassemblies: [
+                  "Do you believe I don't (1)?",
+                  "Perhaps I will (1) in good time.",
+                  "Should you (1) yourself?",
+                  "You want me to (1)?"
+                ]
+              },
+              {
+                pattern: /\bwhy cant i\b\s*(.*)/i,
+                reassemblies: [
+                  "Do you think you should be able to (1)?",
+                  "Do you want to be able to (1)?",
+                  "Do you believe this will help you to (1)?",
+                  "Have you any idea why you can't (1)?"
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Why do you ask?",
+                  "What do you think the reason might be?",
+                  "Does that question touch on something deeper for you?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "everyone",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /\b(everyone|everybody|nobody|no one)\b\s*(.*)/i,
+                reassemblies: [
+                  "Really, (1)?",
+                  "Surely not (1).",
+                  "Can you think of anyone in particular?",
+                  "Who, for example?",
+                  "Are you thinking of a very special person?",
+                  "Who, may I ask?",
+                  "Someone special perhaps?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "everybody",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Surely not everybody.",
+                  "Can you think of anyone in particular?",
+                  "Who, for example?",
+                  "You have a particular person in mind, don't you?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "nobody",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Are you sure, nobody?",
+                  "Surely someone does.",
+                  "Can you think of anyone at all?",
+                  "Are you thinking of a specific person?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "always",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Can you think of a specific example?",
+                  "When?",
+                  "What incident are you thinking of?",
+                  "Really, always?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "never",
+            rank: 3,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Never? Not even once?",
+                  "Can you recall any exception at all?",
+                  "Why do you feel it is never?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "alike",
+            rank: 10,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "In what way?",
+                  "What resemblance do you see?",
+                  "What does that similarity suggest to you?",
+                  "What other connections do you see?",
+                  "What do you suppose that resemblance means?",
+                  "Could there really be some connection?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "like",
+            rank: 4,
+            decomps: [
+              {
+                pattern: /\b(?:am|is|are|was)\b.*\blike\b\s*(.*)/i,
+                reassemblies: [
+                  "In what way?",
+                  "What resemblance do you see?",
+                  "What does that similarity suggest to you?",
+                  "Could there really be some connection?",
+                  "How?"
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "feel",
+            rank: 4,
+            decomps: [
+              {
+                pattern: /\bi feel\b\s*(.*)/i,
+                reassemblies: [
+                  "Tell me more about such feelings.",
+                  "Do you often feel (1)?",
+                  "Do you enjoy feeling (1)?",
+                  "Of what does feeling (1) remind you?"
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "How does that make you feel?",
+                  "Tell me more about what you are feeling right now."
+                ]
+              }
+            ]
+          },
+          {
+            keyword: "family",
+            rank: 5,
+            decomps: [
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Tell me more about your family.",
+                  "How do you get along with your family?",
+                  "Does your family often come to mind when you think about this?"
+                ]
+              }
+            ]
+          }
+        ];
+
+        const familyTerms = ["mother", "mom", "father", "dad", "sister", "brother", "wife", "husband", "child", "children"];
+        for (const term of familyTerms) {
+          this.rules.push({
+            keyword: term,
+            rank: 5,
+            decomps: [
+              {
+                pattern: new RegExp(`\\bmy\\s+${term}\\b\\s*(.*)`, "i"),
+                reassemblies: [
+                  "Tell me more about your family.",
+                  `Who else in your family (1)?`,
+                  `Your ${term}?`,
+                  `What else comes to mind when you think of your ${term}?`
+                ]
+              },
+              {
+                pattern: /(.*)/,
+                reassemblies: [
+                  "Tell me more about your family.",
+                  `How is your relationship with your ${term}?`,
+                  "What comes to mind when you think of family?"
+                ]
+              }
+            ]
+          });
+        }
+
+        this.reset();
+      }
+
+      reset() {
+        this.memory = [];
+        this.usedIndices = new Map();
+      }
+
+      preprocess(text) {
+        let cleaned = text.trim();
+        for (const [regex, replacement] of this.preReplacements) {
+          cleaned = cleaned.replace(regex, replacement);
+        }
+        return cleaned;
+      }
+
+      reflect(fragment) {
+        if (!fragment) return "";
+        const trimmed = fragment.replace(/[.?!,;]+$/g, "").trim();
+        const words = trimmed.split(/\s+/);
+        const reflected = words.map((word) => {
+          const lower = word.toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(this.reflections, lower)) {
+            return this.reflections[lower];
+          }
+          return word;
+        });
+        return reflected.join(" ");
+      }
+
+      pickReassembly(ruleKey, decompIndex, list) {
+        const stateKey = `${ruleKey}:${decompIndex}`;
+        const current = this.usedIndices.get(stateKey) || 0;
+        const chosen = list[current % list.length];
+        this.usedIndices.set(stateKey, current + 1);
+        return chosen;
+      }
+
+      formatTemplate(template, matches) {
+        return template.replace(/\((\d+)\)/g, (_, idxStr) => {
+          const idx = parseInt(idxStr, 10);
+          const rawCapture = matches[idx] || "";
+          return this.reflect(rawCapture);
+        }).replace(/\s+/g, " ").replace(/\s+([?.!,])/g, "$1").trim();
+      }
+
+      respond(rawInput) {
+        if (!rawInput || !rawInput.trim()) {
+          return "Please say something so we can continue.";
+        }
+
+        const clauses = rawInput
+          .split(/[.!?;]+/)
+          .map((c) => c.trim())
+          .filter(Boolean);
+
+        const firstWords = rawInput.toLowerCase().replace(/[^a-z\s]/g, "").trim().split(/\s+/);
+        if (firstWords.length === 1 && this.quits.has(firstWords[0])) {
+          return this.farewells[Math.floor(Math.random() * this.farewells.length)];
+        }
+
+        let bestMatch = null;
+
+        for (const clause of clauses) {
+          const normalized = this.preprocess(clause);
+          const tokens = normalized.toLowerCase().replace(/[^a-z0-9'\s]/g, "").split(/\s+/);
+
+          const candidateRules = this.rules
+            .filter((r) => r.keyword !== "xnone" && tokens.includes(r.keyword))
+            .sort((a, b) => b.rank - a.rank);
+
+          for (const rule of candidateRules) {
+            for (let dIdx = 0; dIdx < rule.decomps.length; dIdx++) {
+              const decomp = rule.decomps[dIdx];
+              const match = normalized.match(decomp.pattern);
+              if (match) {
+                if (!bestMatch || rule.rank > bestMatch.rank) {
+                  bestMatch = {
+                    rule,
+                    dIdx,
+                    decomp,
+                    match
+                  };
+                }
+                break;
+              }
+            }
+            if (bestMatch && bestMatch.rule.rank === rule.rank) {
+              break;
+            }
+          }
+        }
+
+        if (bestMatch) {
+          const { rule, dIdx, decomp, match } = bestMatch;
+          const template = this.pickReassembly(rule.keyword, dIdx, decomp.reassemblies);
+          const reply = this.formatTemplate(template, match);
+
+          if (rule.saveMemory && match[1]) {
+            const memTopic = this.reflect(match[1]);
+            if (memTopic) {
+              this.memory.push(`Earlier you mentioned your ${memTopic}. Tell me more about that.`);
+            }
+          }
+
+          return reply;
+        }
+
+        if (this.memory.length > 0) {
+          return this.memory.shift();
+        }
+
+        const fallbackRule = this.rules.find((r) => r.keyword === "xnone");
+        const fallbackDecomp = fallbackRule.decomps[0];
+        return this.pickReassembly("xnone", 0, fallbackDecomp.reassemblies);
+      }
+    }
+
+    (function initApp() {
+      const eliza = new ElizaEngine();
+      const chatFeed = document.getElementById("chatFeed");
+      const chatForm = document.getElementById("chatForm");
+      const userInput = document.getElementById("userInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const themeBtn = document.getElementById("themeBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      let replyTimeout = null;
+
+      // Theme Toggle (Defaults to Dark)
+      const SUN_ICON = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+      const MOON_ICON = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>';
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeIcon.innerHTML = SUN_ICON;
+          themeLabel.textContent = "Light Mode";
+        } else {
+          themeIcon.innerHTML = MOON_ICON;
+          themeLabel.textContent = "Dark Mode";
+        }
+      }
+
+      const savedTheme = localStorage.getItem("eliza_theme");
+      applyTheme(savedTheme === "light" ? "light" : "dark");
+
+      themeBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("eliza_theme", next);
+        } catch (e) {
+          // Ignore storage restrictions in private browsing
+        }
+      });
+
+      function scrollToBottom() {
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+      }
+
+      function appendMessage(sender, text) {
+        const row = document.createElement("div");
+        row.className = `message-row ${sender}`;
+
+        if (sender === "eliza") {
+          const label = document.createElement("div");
+          label.className = "speaker-label";
+          label.textContent = "ELIZA";
+
+          const bubble = document.createElement("div");
+          bubble.className = "eliza-bubble";
+          bubble.textContent = text;
+
+          row.appendChild(label);
+          row.appendChild(bubble);
+        } else {
+          const bubble = document.createElement("div");
+          bubble.className = "user-bubble";
+          bubble.textContent = text;
+
+          row.appendChild(bubble);
+        }
+
+        chatFeed.appendChild(row);
+        scrollToBottom();
+      }
+
+      function showTypingIndicator() {
+        const row = document.createElement("div");
+        row.className = "message-row eliza";
+        row.id = "typingRow";
+
+        const label = document.createElement("div");
+        label.className = "speaker-label";
+        label.textContent = "ELIZA";
+
+        const indicator = document.createElement("div");
+        indicator.className = "typing-indicator";
+        indicator.setAttribute("aria-label", "ELIZA is thinking");
+        indicator.innerHTML = `
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        `;
+
+        row.appendChild(label);
+        row.appendChild(indicator);
+        chatFeed.appendChild(row);
+        scrollToBottom();
+      }
+
+      function removeTypingIndicator() {
+        const existing = document.getElementById("typingRow");
+        if (existing) {
+          existing.remove();
+        }
+      }
+
+      function startSession() {
+        if (replyTimeout) {
+          clearTimeout(replyTimeout);
+          replyTimeout = null;
+        }
+        eliza.reset();
+        chatFeed.innerHTML = "";
+        userInput.value = "";
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        appendMessage("eliza", eliza.initialGreeting);
+        userInput.focus();
+      }
+
+      chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        appendMessage("user", text);
+        userInput.value = "";
+        sendBtn.disabled = true;
+
+        showTypingIndicator();
+
+        const delay = 350 + Math.floor(Math.random() * 130);
+        replyTimeout = setTimeout(() => {
+          removeTypingIndicator();
+          const reply = eliza.respond(text);
+          appendMessage("eliza", reply);
+          sendBtn.disabled = false;
+          userInput.focus();
+          replyTimeout = null;
+        }, delay);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        startSession();
+      });
+
+      startSession();
+    })();
+  </script>
+</body>
+</html>
